@@ -1,0 +1,25 @@
+[package]
+name = "capsule-voice-assistant-tauri"
+version = "1.0.0"
+description = "一个类似360加速球的悬浮胶囊组件，支持语音识别"
+authors = ["you"]
+license = "MIT"
+repository = ""
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[build-dependencies]
+tauri-build = { version = "1.5", features = [] }
+
+[dependencies]
+tauri = { version = "1.5", features = [ "system-tray", "window-unminimize", "window-close", "window-unmaximize", "window-start-dragging", "window-set-skip-taskbar", "window-minimize", "window-set-size", "window-set-position", "window-set-decorations", "window-maximize", "window-hide", "window-set-always-on-top", "window-show", "shell-open"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["full"] }
+device_query = "2"
+
+[features]
+# this feature is used for production builds or when `devPath` points to the filesystem
+# DO NOT REMOVE!!
+custom-protocol = ["tauri/custom-protocol"]

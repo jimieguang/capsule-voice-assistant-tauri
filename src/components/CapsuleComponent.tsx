@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/tauri';
 import './CapsuleComponent.css';
 import ContextMenu from './ContextMenu';
 import { useSenseVoiceStreamingAsr } from '../hooks/useSenseVoiceStreamingAsr';
+import { clampPercent, clampPositionToViewport } from '../lib/asrHelpers';
 
 interface Shard {
   w: number;
@@ -27,17 +28,6 @@ interface InteractiveRect {
   right: number;
   bottom: number;
 }
-
-const clampPositionToViewport = (pos: Position): Position => {
-  const min = 75;
-  const maxX = Math.max(min, window.innerWidth - min);
-  const maxY = Math.max(min, window.innerHeight - min);
-
-  return {
-    x: Math.max(min, Math.min(pos.x, maxX)),
-    y: Math.max(min, Math.min(pos.y, maxY)),
-  };
-};
 
 const CapsuleComponent: React.FC = () => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -67,6 +57,7 @@ const CapsuleComponent: React.FC = () => {
   const [fullText, setFullText] = useState(''); // 完整的识别结果文本
   const [typingText, setTypingText] = useState(''); // 正在显示的打字文本
   const asr = useSenseVoiceStreamingAsr();
+  const downloadPercent = asr.downloadProgress ? clampPercent(asr.downloadProgress.percent) : 0;
   const dragStateRef = useRef<{
     pointerId: number | null;
     startClientX: number;
@@ -106,7 +97,11 @@ const CapsuleComponent: React.FC = () => {
           return;
         }
 
-        const clamped = clampPositionToViewport(pos as Position);
+        const clamped = clampPositionToViewport(
+          pos as Position,
+          window.innerWidth,
+          window.innerHeight,
+        );
         // 只有当位置不是 (0,0) 时才恢复
         if (clamped.x !== 0 || clamped.y !== 0) {
           setPosition(clamped);
@@ -122,8 +117,12 @@ const CapsuleComponent: React.FC = () => {
   useEffect(() => {
     if (!isExpanded) return;
 
+    if (asr.downloadProgress) {
+      setFullText(asr.displayText || `下载模型 ${downloadPercent.toFixed(1)}%`);
+      return;
+    }
     if (asr.status === 'connecting') {
-      setFullText('正在连接 SenseVoice...');
+      setFullText(asr.displayText || '正在准备识别...');
       return;
     }
     if (asr.status === 'recording') {
@@ -131,7 +130,9 @@ const CapsuleComponent: React.FC = () => {
       return;
     }
     if (asr.status === 'stopping') {
-      setFullText('正在准备识别...');
+      if (asr.displayText) {
+        setFullText(asr.displayText);
+      }
       return;
     }
     if (asr.status === 'error') {
@@ -141,14 +142,18 @@ const CapsuleComponent: React.FC = () => {
     if (asr.displayText) {
       setFullText(asr.displayText);
     }
-  }, [asr.displayText, asr.error, asr.status, isExpanded]);
+  }, [asr.displayText, asr.downloadProgress, asr.error, asr.status, downloadPercent, isExpanded]);
 
   // 窗口尺寸变化时，确保胶囊仍在可视区域内
   useEffect(() => {
     const handleResize = () => {
       if (positionRef.current.x === 0 && positionRef.current.y === 0) return;
 
-      const clamped = clampPositionToViewport(positionRef.current);
+      const clamped = clampPositionToViewport(
+        positionRef.current,
+        window.innerWidth,
+        window.innerHeight,
+      );
       if (clamped.x !== positionRef.current.x || clamped.y !== positionRef.current.y) {
         setPosition(clamped);
         positionRef.current = clamped;
@@ -643,7 +648,20 @@ const CapsuleComponent: React.FC = () => {
                 style={{ visibility: isExpanded ? 'visible' : 'hidden' }}
               >
                 <span className="rec-dot" />
-                <span className="transcription-text">{typingText || (showText ? '正在识别...' : '')}</span>
+                <span className="transcription-body">
+                  <span className="transcription-text">{typingText || (showText ? '正在识别...' : '')}</span>
+                  {asr.downloadProgress && (
+                    <span
+                      className="download-progress"
+                      aria-label={`模型下载进度 ${downloadPercent.toFixed(1)}%`}
+                    >
+                      <span
+                        className="download-progress-fill"
+                        style={{ width: `${downloadPercent}%` }}
+                      />
+                    </span>
+                  )}
+                </span>
                 <span className="mini-bars" aria-hidden="true">
                   <span className="mb b1" />
                   <span className="mb b2" />

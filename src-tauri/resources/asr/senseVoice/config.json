@@ -1,0 +1,68 @@
+{
+  // SenseVoice 语言。常用值：
+  // "zh"   中文
+  // "en"   英文
+  // "ja"   日文
+  // "ko"   韩文
+  // "yue"  粤语
+  // "auto" 自动检测
+  "sensevoice_language": "zh",
+
+  // 是否使用量化模型 model_q8.onnx。
+  // false = 使用 model.onnx，精度优先
+  // true  = 使用 model_q8.onnx，体积/速度优先
+  "use_q8": false,
+
+  // WebSocket 服务监听地址和端口。
+  // --http 模式也复用同一组监听地址和端口。
+  "ws_host": "127.0.0.1",
+  "ws_port": 7999,
+
+  // --http 模式下，单次 POST /asr/raw 允许的最大音频时长，单位秒。
+  // HTTP 短音频识别会独占一次 SenseVoice 推理，过长会导致请求等待时间变长。
+  "http_max_audio_sec": 30.0,
+
+  // 是否启用 speaker embedding / speaker bank。
+  // 当前默认关闭；如果开启，需要 model/ 下存在 3dspeaker 模型。
+  "enable_speaker_embedding": false,
+
+  // 是否开启伪流式 partial 输出。
+  "enable_simulated_streaming": true,
+
+  // partial 刷新间隔，单位毫秒。
+  "partial_interval_ms": 200,
+
+  // 小于这个时长的活动语音，不输出 partial，单位秒。
+  "partial_min_speech_sec": 0.2,
+
+  // partial 当前活动块的最大时长，单位秒。
+  // 超过后会按固定 8s 块逐段固化。
+  "partial_max_active_sec": 8.0,
+
+  // partial 句首额外补偿，单位毫秒。
+  // 用于弥补 VAD detect 晚于真实起点的情况。
+  "partial_extra_pre_roll_ms": 300,
+
+  // VAD 判定句子结束所需的最小静音时长，单位秒。
+  "vad_min_silence_duration": 0.5,
+
+  // final ASR 的句首/句尾补偿，单位毫秒。
+  "vad_pre_roll_ms": 320,
+  "vad_post_roll_ms": 240,
+
+  // 环形缓存大小，单位秒。
+  // 需要足够覆盖长句 final 和首尾补偿。
+  "vad_rolling_cache_sec": 40.0,
+
+  // 小于这个时长的最终段直接跳过，不送 ASR，单位秒。
+  "min_segment_sec_for_asr": 0.3,
+
+  // 是否把 VAD 分段音频和日志写到 vad_debug_segments/。
+  "save_vad_segments_to_disk": true,
+
+  // 是否打印 VAD 首尾补偿的详细诊断日志。
+  "vad_boundary_verbose": true,
+
+  // 是否在控制台打印 DEBUG 级别日志。
+  "console_show_debug": false
+}

@@ -25,3 +25,20 @@ dist-ssr
 
 # Tauri
 src-tauri/target
+
+# Local sidecar build tree and extracted binaries (very large)
+senseVoice_build/
+senseVoice.exe_extracted/
+extracted/
+
+# Reverse-engineering / debug artifacts
+disasm_output.txt
+vad_debug_segments/
+
+# Installers at repo root (build locally)
+*-setup.exe
+胶囊语音助手_*.exe
+
+# Runtime ASR models (downloaded on first use, do not commit)
+src-tauri/resources/asr/senseVoice/model/*.onnx
+src-tauri/resources/asr/senseVoice/model/*.onnx.part

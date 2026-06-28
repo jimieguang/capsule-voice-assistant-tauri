@@ -7,7 +7,7 @@ class SenseVoiceAudioWorklet extends AudioWorkletProcessor {
     this.pendingInput = new Float32Array(0);
     this.pendingOutput = new Float32Array(0);
     this.sourceOffset = 0;
-    this.enabled = true;
+    this.enabled = processorOptions.startEnabled !== false;
 
     this.port.onmessage = (event) => {
       if (event.data?.type === 'flush') {

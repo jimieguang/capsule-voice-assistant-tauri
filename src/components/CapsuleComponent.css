@@ -395,8 +395,15 @@
   animation: pulseDot 1.1s ease-in-out infinite;
 }
 
-.transcription-text {
+.transcription-body {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.transcription-text {
   font-size: 12px;
   font-weight: 300;
   letter-spacing: 0.02em;
@@ -405,6 +412,26 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 150px;
+}
+
+.download-progress {
+  position: relative;
+  width: 150px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.download-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(102, 204, 204, 0.75), var(--cyan));
+  box-shadow: 0 0 12px rgba(19, 218, 236, 0.6);
+  transition: width 220ms ease;
 }
 
 .mini-bars {

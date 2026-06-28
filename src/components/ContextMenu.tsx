@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { invoke } from '@tauri-apps/api/tauri';
 import { appWindow } from '@tauri-apps/api/window';
 import './ContextMenu.css';
 
@@ -48,7 +49,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose }) => {
 
   const handleQuit = async () => {
     try {
-      await appWindow.close();
+      await invoke('quit_app');
     } catch (error) {
       console.error('退出失败:', error);
     }

@@ -36,8 +36,13 @@
     },
     "bundle": {
       "active": true,
-      "targets": "all",
+      "targets": [
+        "nsis"
+      ],
       "identifier": "com.capsule.voice",
+      "resources": [
+        "resources/asr"
+      ],
       "icon": [
         "icons/32x32.png",
         "icons/128x128.png",
@@ -46,6 +51,12 @@
         "icons/icon.ico"
       ],
       "windows": {
+        "nsis": {
+          "installMode": "currentUser",
+          "languages": [
+            "SimpChinese"
+          ]
+        },
         "wix": {
           "language": "zh-CN"
         }
